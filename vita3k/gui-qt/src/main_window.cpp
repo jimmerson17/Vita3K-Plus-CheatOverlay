@@ -1045,6 +1045,10 @@ std::optional<AppLaunchRequest> MainWindow::boot_game_once(const AppLaunchReques
                 open_cheats_for({}, {});
         });
 
+    // Runs the ordinary shutdown (confirm, close aux windows, session stop with shader cache save), not a hard kill.
+    connect(m_kb_filter, &CtrlKeyboardFilter::exit_requested,
+        this, [this]() { close(); });
+
     if (auto next_request = take_pending_app_launch_request()) {
         on_game_closed();
         return next_request;

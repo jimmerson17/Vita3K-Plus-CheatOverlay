@@ -92,6 +92,9 @@ bool CtrlKeyboardFilter::eventFilter(QObject *watched, QEvent *event) {
         if (pressed && matches(cfg.keyboard_gui_cheats, cfg.keyboard_gui_cheats_alt))
             emit cheats_requested();
 
+        if (pressed && matches(cfg.keyboard_gui_exit, cfg.keyboard_gui_exit_alt))
+            emit exit_requested();
+
         return false;
     }
     case QEvent::MouseButtonPress:
