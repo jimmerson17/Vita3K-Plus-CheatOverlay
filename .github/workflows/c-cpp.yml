@@ -23,8 +23,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: ubuntu-latest
-            runs_on: ubuntu-latest
+          - os: ubuntu-24.04
+            runs_on: ubuntu-24.04
             platform: linux-x64
             arch: x86_64
             cmake_preset: ci-linux-clang-appimage
