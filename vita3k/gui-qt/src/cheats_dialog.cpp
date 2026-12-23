@@ -18,6 +18,7 @@
 #include <gui-qt/cheats_dialog.h>
 
 #include <gui-qt/gui_settings.h>
+#include <gui-qt/physical_key_qt.h>
 #include <gui-qt/qt_utils.h>
 
 #include <app/functions.h>
@@ -25,6 +26,7 @@
 #include <config/functions.h>
 #include <config/state.h>
 #include <emuenv/state.h>
+#include <input/physical_key.h>
 #include <kernel/state.h>
 #include <util/string_utils.h>
 
@@ -39,9 +41,11 @@
 #include <QHBoxLayout>
 #include <QHeaderView>
 #include <QInputDialog>
+#include <QKeyEvent>
 #include <QLabel>
 #include <QLineEdit>
 #include <QMenu>
+#include <QPalette>
 #include <QPlainTextEdit>
 #include <QPushButton>
 #include <QSplitter>
@@ -154,6 +158,19 @@ CheatsDialog::CheatsDialog(EmuEnvState &emuenv, std::shared_ptr<GuiSettings> gui
     m_status = new QLabel(cheats_widget);
     m_status->setWordWrap(true);
     cheats_layout->addWidget(m_status);
+
+    m_notification = new QLabel(cheats_widget);
+    m_notification->setWordWrap(true);
+    m_notification->setTextInteractionFlags(Qt::TextSelectableByMouse);
+    m_notification->hide();
+    cheats_layout->addWidget(m_notification);
+    m_notification_timer = new QTimer(this);
+    m_notification_timer->setSingleShot(true);
+    connect(m_notification_timer, &QTimer::timeout, this, [this] {
+        m_notification->clear();
+        m_notification->setStyleSheet({});
+        m_notification->hide();
+    });
 
     auto *button_layout = new QHBoxLayout;
     auto *reload_button = new QPushButton(tr("Reload"), cheats_widget);
@@ -703,17 +720,35 @@ void CheatsDialog::on_save() {
     const auto path = game->file.path;
     const bool saved = is_live(*game) ? cheat::save(emuenv.cheat) : cheat::save_cheat_file(game->file);
 
-    if (saved) {
-        gui::utils::show_message_box(this, QMessageBox::Information, tr("Cheats"),
-            tr("The cheats that are on were saved to %1.").arg(gui::utils::to_qt_path(path)),
-            { { QStringLiteral("ok"), tr("OK"), QMessageBox::AcceptRole, true } });
-    } else {
-        gui::utils::show_message_box(this, QMessageBox::Warning, tr("Cheats"),
-            tr("Failed to save %1. Check the log for details.").arg(gui::utils::to_qt_path(path)),
-            { { QStringLiteral("ok"), tr("OK"), QMessageBox::AcceptRole, true } });
-    }
+    if (saved)
+        show_notification(tr("Cheats saved to %1.").arg(gui::utils::to_qt_path(path)), false);
+    else
+        show_notification(tr("Failed to save %1. Check the log for details.").arg(gui::utils::to_qt_path(path)), true);
 
     reload();
+}
+
+// In-window message instead of a modal box: a pop-up steals focus from a gamepad and must be dismissed by hand.
+void CheatsDialog::show_notification(const QString &text, bool error) {
+    m_notification->setText(QStringLiteral("%1 %2").arg(error ? QStringLiteral("\u26A0") : QStringLiteral("\u2713"), text));
+    m_notification->setStyleSheet(error
+            ? QStringLiteral("QLabel { color: %1; }").arg(palette().color(QPalette::BrightText).name())
+            : QString());
+    m_notification->show();
+    m_notification_timer->start(error ? 10000 : 5000);
+}
+
+void CheatsDialog::keyPressEvent(QKeyEvent *event) {
+    if (!event->isAutoRepeat()) {
+        const auto key = physical_key_from_qt_event(*event);
+        const auto &cfg = emuenv.cfg;
+        if ((key != input::PhysicalKeyCode::Unbound)
+            && ((key == cfg.keyboard_gui_cheats) || (key == cfg.keyboard_gui_cheats_alt))) {
+            close();
+            return;
+        }
+    }
+    QDialog::keyPressEvent(event);
 }
 
 void CheatsDialog::on_open_file() {
@@ -908,9 +943,7 @@ void CheatsDialog::on_add_cheat() {
 
     if (!cheat::add_cheat(emuenv.cheat, emuenv.cheat_path, running, added, emuenv.mem,
             [this](uint32_t address, size_t size) { emuenv.kernel.invalidate_jit_cache(address, size); })) {
-        gui::utils::show_message_box(this, QMessageBox::Warning, tr("Cheats"),
-            tr("Failed to add the cheat to the cheat file of %1. Check the log for details.").arg(QString::fromStdString(running)),
-            { { QStringLiteral("ok"), tr("OK"), QMessageBox::AcceptRole, true } });
+        show_notification(tr("Failed to add the cheat to the cheat file of %1. Check the log for details.").arg(QString::fromStdString(running)), true);
         return;
     }
 

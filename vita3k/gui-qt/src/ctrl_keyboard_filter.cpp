@@ -89,6 +89,9 @@ bool CtrlKeyboardFilter::eventFilter(QObject *watched, QEvent *event) {
         if (pressed && matches(cfg.keyboard_take_screenshot, cfg.keyboard_take_screenshot_alt))
             emit screenshot_requested();
 
+        if (pressed && matches(cfg.keyboard_gui_cheats, cfg.keyboard_gui_cheats_alt))
+            emit cheats_requested();
+
         return false;
     }
     case QEvent::MouseButtonPress:

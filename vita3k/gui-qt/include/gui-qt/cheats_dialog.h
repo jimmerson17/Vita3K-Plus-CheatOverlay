@@ -35,6 +35,7 @@ class QComboBox;
 class QGroupBox;
 class QLabel;
 class QLineEdit;
+class QKeyEvent;
 class QPlainTextEdit;
 class QPushButton;
 class QTableWidget;
@@ -71,6 +72,9 @@ private Q_SLOTS:
     void on_results_context_menu(const QPoint &pos);
     void refresh_result_values();
 
+protected:
+    void keyPressEvent(QKeyEvent *event) override;
+
 private:
     struct Game {
         cheat::CheatGame info;
@@ -97,6 +101,7 @@ private:
     void update_details();
     void update_search_state();
     void show_results();
+    void show_notification(const QString &text, bool error);
     cheat::SearchType picked_type() const;
     std::optional<uint32_t> selected_address() const;
 
@@ -120,6 +125,9 @@ private:
     QTreeWidget *m_tree = nullptr;
     QPlainTextEdit *m_details = nullptr;
     QLabel *m_status = nullptr;
+    // Result of the last save, shown in the window instead of a modal box, which fights gamepad focus.
+    QLabel *m_notification = nullptr;
+    QTimer *m_notification_timer = nullptr;
     QPushButton *m_enable_all_button = nullptr;
     QPushButton *m_disable_all_button = nullptr;
     QPushButton *m_save_button = nullptr;

@@ -637,10 +637,11 @@ void ControlsDialog::build_hotkeys_page() {
     add_row(2, tr("Toggle Front/Back Touch"), m_hotkeys_page.btn_toggle_touch, m_hotkeys_page.btn_toggle_touch_alt);
     add_row(3, tr("Replace Textures"), m_hotkeys_page.btn_tex_replace, m_hotkeys_page.btn_tex_replace_alt);
     add_row(4, tr("Take a Screenshot"), m_hotkeys_page.btn_screenshot, m_hotkeys_page.btn_screenshot_alt);
-    add_row(5, tr("Pinch Modifier"), m_hotkeys_page.btn_pinch_mod, m_hotkeys_page.btn_pinch_mod_alt);
-    add_row(6, tr("Alternate Pinch In"), m_hotkeys_page.btn_alt_pinch_in, m_hotkeys_page.btn_alt_pinch_in_alt);
-    add_row(7, tr("Alternate Pinch Out"), m_hotkeys_page.btn_alt_pinch_out, m_hotkeys_page.btn_alt_pinch_out_alt);
-    add_row(8, tr("Tilt Toward Pointer (Hold)"), m_hotkeys_page.btn_tilt, m_hotkeys_page.btn_tilt_alt);
+    add_row(5, tr("Open / Close Cheats Manager"), m_hotkeys_page.btn_cheats, m_hotkeys_page.btn_cheats_alt);
+    add_row(6, tr("Pinch Modifier"), m_hotkeys_page.btn_pinch_mod, m_hotkeys_page.btn_pinch_mod_alt);
+    add_row(7, tr("Alternate Pinch In"), m_hotkeys_page.btn_alt_pinch_in, m_hotkeys_page.btn_alt_pinch_in_alt);
+    add_row(8, tr("Alternate Pinch Out"), m_hotkeys_page.btn_alt_pinch_out, m_hotkeys_page.btn_alt_pinch_out_alt);
+    add_row(9, tr("Tilt Toward Pointer (Hold)"), m_hotkeys_page.btn_tilt, m_hotkeys_page.btn_tilt_alt);
 
     content_layout->addWidget(rows_widget);
     content_layout->addStretch();
@@ -900,6 +901,8 @@ void ControlsDialog::init_keyboard_bindings() {
         { m_hotkeys_page.btn_tex_replace_alt, &cfg.keyboard_toggle_texture_replacement_alt },
         { m_hotkeys_page.btn_screenshot, &cfg.keyboard_take_screenshot },
         { m_hotkeys_page.btn_screenshot_alt, &cfg.keyboard_take_screenshot_alt },
+        { m_hotkeys_page.btn_cheats, &cfg.keyboard_gui_cheats },
+        { m_hotkeys_page.btn_cheats_alt, &cfg.keyboard_gui_cheats_alt },
         { m_hotkeys_page.btn_pinch_mod, &cfg.keyboard_pinch_modifier },
         { m_hotkeys_page.btn_pinch_mod_alt, &cfg.keyboard_pinch_modifier_alt },
         { m_hotkeys_page.btn_alt_pinch_in, &cfg.keyboard_alternate_pinch_in },

@@ -127,6 +127,8 @@ private:
         QPushButton *btn_tex_replace_alt = nullptr;
         QPushButton *btn_screenshot = nullptr;
         QPushButton *btn_screenshot_alt = nullptr;
+        QPushButton *btn_cheats = nullptr;
+        QPushButton *btn_cheats_alt = nullptr;
         QPushButton *btn_pinch_mod = nullptr;
         QPushButton *btn_pinch_mod_alt = nullptr;
         QPushButton *btn_alt_pinch_in = nullptr;

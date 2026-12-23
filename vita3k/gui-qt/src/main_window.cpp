@@ -1036,6 +1036,15 @@ std::optional<AppLaunchRequest> MainWindow::boot_game_once(const AppLaunchReques
     connect(m_kb_filter, &CtrlKeyboardFilter::screenshot_requested,
         this, [this]() { take_screenshot(emuenv); });
 
+    // Same key again closes the dialog, so a gamepad user can open and dismiss cheats without touching the mouse.
+    connect(m_kb_filter, &CtrlKeyboardFilter::cheats_requested,
+        this, [this]() {
+            if (m_cheats_dialog && m_cheats_dialog->isVisible())
+                m_cheats_dialog->close();
+            else
+                open_cheats_for({}, {});
+        });
+
     if (auto next_request = take_pending_app_launch_request()) {
         on_game_closed();
         return next_request;
