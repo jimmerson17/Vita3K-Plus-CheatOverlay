@@ -676,6 +676,49 @@ const app::AppEntry *AppsListTable::selected_app() const {
     return nullptr;
 }
 
+void AppsListTable::move_current_row(int delta) {
+    const int rows = rowCount();
+    if (rows == 0)
+        return;
+
+    // With no current row, any press highlights the first visible row.
+    int row = currentRow();
+    if (row < 0) {
+        for (int r = 0; r < rows; ++r) {
+            if (!isRowHidden(r)) {
+                row = r;
+                break;
+            }
+        }
+        if (row < 0)
+            return;
+    } else {
+        while (true) {
+            row += delta;
+            if (row < 0 || row >= rows)
+                return; // stop at the edges
+            if (!isRowHidden(row))
+                break;
+        }
+    }
+
+    if (row == currentRow())
+        return;
+
+    setCurrentCell(row, 0, QItemSelectionModel::SelectCurrent | QItemSelectionModel::Rows);
+    scrollTo(currentModelIndex(), QAbstractItemView::EnsureVisible);
+
+    if (const auto *icon_item = dynamic_cast<const AppIconItem *>(
+            item(row, static_cast<int>(AppsListColumn::Icon))))
+        Q_EMIT app_selection_changed(icon_item->app());
+}
+
+void AppsListTable::activate_current_row() {
+    const int row = currentRow();
+    if (row >= 0 && !isRowHidden(row))
+        Q_EMIT app_boot_requested(app_from_row(row));
+}
+
 std::vector<const app::AppEntry *> AppsListTable::selected_apps() const {
     std::vector<const app::AppEntry *> result;
     const int icon_col = static_cast<int>(AppsListColumn::Icon);

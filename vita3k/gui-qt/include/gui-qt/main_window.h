@@ -21,6 +21,8 @@
 #include <app/state.h>
 #include <emuenv/state.h>
 
+#include <SDL3/SDL_gamepad.h>
+
 #include <QMainWindow>
 #include <QPixmap>
 #include <QPointer>
@@ -96,6 +98,22 @@ private slots:
     void on_game_closed();
     void restart_running_app();
     void pump_sdl_events();
+
+    // Gamepad-driven library navigation (Steam/Big Picture friendly): D-pad or
+    // left stick moves the app highlight while no game is running, and the
+    // accept button (A/Cross, SDL south face) boots the highlighted app.
+    bool gamepad_library_nav_active() const;
+    void handle_gamepad_library_nav(const SDL_Event &event);
+    void tick_gamepad_library_nav();
+
+    struct GamepadLibraryNav {
+        int direction = 0;                    // -1 up, +1 down, 0 idle
+        SDL_GamepadButton held_button = SDL_GAMEPAD_BUTTON_INVALID;
+        bool stick_past_deadzone = false;     // repeat while the stick is held
+        bool driven_by_stick = false;
+        uint64_t next_repeat_ms = 0;
+    };
+    GamepadLibraryNav m_gamepad_nav;
     void open_trophy_collection();
     void open_user_management();
     void open_vita_themes();

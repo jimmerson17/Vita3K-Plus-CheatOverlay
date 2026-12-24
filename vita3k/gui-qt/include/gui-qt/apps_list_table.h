@@ -63,6 +63,12 @@ public:
     const app::AppEntry *selected_app() const;
     std::vector<const app::AppEntry *> selected_apps() const;
 
+    // Programmatic navigation for the gamepad UI: the table never takes
+    // keyboard focus (Qt::NoFocus), so selection and Enter must be driven
+    // from outside. Hidden rows (search filter) are skipped.
+    void move_current_row(int delta);
+    void activate_current_row();
+
 Q_SIGNALS:
     void app_boot_requested(const app::AppEntry &app);
     void app_selection_changed(const app::AppEntry *app);

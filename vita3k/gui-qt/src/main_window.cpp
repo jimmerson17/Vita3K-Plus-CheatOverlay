@@ -1299,6 +1299,7 @@ void MainWindow::pump_sdl_events() {
         case SDL_EVENT_GAMEPAD_AXIS_MOTION:
             if (m_controls_dialog && m_controls_dialog->handle_sdl_event(event))
                 break;
+            handle_gamepad_library_nav(event);
             break;
 
         case SDL_EVENT_GAMEPAD_TOUCHPAD_DOWN:
@@ -1325,6 +1326,7 @@ void MainWindow::pump_sdl_events() {
         case SDL_EVENT_GAMEPAD_BUTTON_DOWN:
             if (m_controls_dialog && m_controls_dialog->handle_sdl_event(event))
                 break;
+            handle_gamepad_library_nav(event);
             if (event.gbutton.button == SDL_GAMEPAD_BUTTON_GUIDE)
                 on_ps_button();
             if (m_game_window && !emuenv.kernel.is_threads_paused()
@@ -1332,10 +1334,109 @@ void MainWindow::pump_sdl_events() {
                 toggle_touchscreen(emuenv.touch);
             break;
 
+        case SDL_EVENT_GAMEPAD_BUTTON_UP:
+            handle_gamepad_library_nav(event);
+            break;
+
         default:
             break;
         }
     }
+
+    tick_gamepad_library_nav();
+}
+
+namespace {
+constexpr int GAMEPAD_NAV_AXIS_DEADZONE = 10000; // ~30% of int16 range
+constexpr uint64_t GAMEPAD_NAV_INITIAL_DELAY_MS = 450; // before hold auto-repeat
+constexpr uint64_t GAMEPAD_NAV_REPEAT_MS = 180;
+} // namespace
+
+bool MainWindow::gamepad_library_nav_active() const {
+    if (m_game_window)
+        return false; // the running game owns the controller
+    if (!m_apps_list_widget || !m_apps_list_widget->isVisible())
+        return false;
+    if (!isActiveWindow())
+        return false; // a Vita3K dialog/tool window is in front
+    if (qApp->focusWidget() == m_search_bar)
+        return false; // typing filters the library instead
+    return true;
+}
+
+void MainWindow::handle_gamepad_library_nav(const SDL_Event &event) {
+    if (!gamepad_library_nav_active())
+        return;
+
+    auto &nav = m_gamepad_nav;
+    switch (event.type) {
+    case SDL_EVENT_GAMEPAD_AXIS_MOTION: {
+        if (event.gaxis.axis != SDL_GAMEPAD_AXIS_LEFTY)
+            return;
+        const int dir = (event.gaxis.value > GAMEPAD_NAV_AXIS_DEADZONE)
+                            ? 1
+                            : (event.gaxis.value < -GAMEPAD_NAV_AXIS_DEADZONE) ? -1 : 0;
+        if (dir == 0) {
+            nav.stick_past_deadzone = false;
+            if (nav.driven_by_stick)
+                nav.direction = 0;
+            return;
+        }
+        if (nav.stick_past_deadzone && dir == nav.direction)
+            return; // held; the tick repeats
+        nav.stick_past_deadzone = true;
+        nav.driven_by_stick = true;
+        nav.direction = dir;
+        m_apps_list_widget->move_selection(dir);
+        nav.next_repeat_ms = SDL_GetTicks64() + GAMEPAD_NAV_INITIAL_DELAY_MS;
+        break;
+    }
+    case SDL_EVENT_GAMEPAD_BUTTON_DOWN: {
+        int dir = 0;
+        if (event.gbutton.button == SDL_GAMEPAD_BUTTON_DPAD_UP)
+            dir = -1;
+        else if (event.gbutton.button == SDL_GAMEPAD_BUTTON_DPAD_DOWN)
+            dir = 1;
+        else if (event.gbutton.button == SDL_GAMEPAD_BUTTON_SOUTH) {
+            // Accept: A (Xbox/Steam) or Cross (PlayStation) boots the highlight.
+            m_apps_list_widget->activate_selection();
+            return;
+        } else
+            return;
+
+        nav.held_button = static_cast<SDL_GamepadButton>(event.gbutton.button);
+        nav.driven_by_stick = false;
+        nav.direction = dir;
+        m_apps_list_widget->move_selection(dir);
+        nav.next_repeat_ms = SDL_GetTicks64() + GAMEPAD_NAV_INITIAL_DELAY_MS;
+        break;
+    }
+    case SDL_EVENT_GAMEPAD_BUTTON_UP:
+        if (event.gbutton.button == nav.held_button) {
+            nav.held_button = SDL_GAMEPAD_BUTTON_INVALID;
+            if (!nav.driven_by_stick)
+                nav.direction = 0;
+        }
+        break;
+    default:
+        break;
+    }
+}
+
+void MainWindow::tick_gamepad_library_nav() {
+    auto &nav = m_gamepad_nav;
+    if (nav.direction == 0)
+        return;
+    if (!gamepad_library_nav_active() || (nav.held_button == SDL_GAMEPAD_BUTTON_INVALID && !nav.stick_past_deadzone)) {
+        nav = GamepadLibraryNav{};
+        return;
+    }
+
+    const uint64_t now = SDL_GetTicks64();
+    if (now < nav.next_repeat_ms)
+        return;
+    m_apps_list_widget->move_selection(nav.direction);
+    nav.next_repeat_ms = now + GAMEPAD_NAV_REPEAT_MS;
 }
 
 void MainWindow::on_pause_triggered() {

@@ -41,6 +41,10 @@ public:
     void set_search_text(const QString &text);
     const app::AppEntry *selected_app() const;
 
+    // Gamepad library navigation (see AppsListTable).
+    void move_selection(int delta_rows);
+    void activate_selection();
+
     void save_settings(class GuiSettings &settings) const;
     void load_settings(const class GuiSettings &settings);
 

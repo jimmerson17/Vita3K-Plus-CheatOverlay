@@ -86,6 +86,14 @@ const app::AppEntry *AppsList::selected_app() const {
     return m_table->selected_app();
 }
 
+void AppsList::move_selection(int delta_rows) {
+    m_table->move_current_row(delta_rows);
+}
+
+void AppsList::activate_selection() {
+    m_table->activate_current_row();
+}
+
 void AppsList::set_search_text(const QString &text) {
     m_search_text = text.toLower();
     const int rows = m_table->rowCount();
