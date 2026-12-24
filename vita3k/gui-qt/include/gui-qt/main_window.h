@@ -99,6 +99,7 @@ private slots:
     void restart_running_app();
     void pump_sdl_events();
 
+private:
     // Gamepad-driven library navigation (Steam/Big Picture friendly): D-pad or
     // left stick moves the app highlight while no game is running, and the
     // accept button (A/Cross, SDL south face) boots the highlighted app.
@@ -114,6 +115,8 @@ private slots:
         uint64_t next_repeat_ms = 0;
     };
     GamepadLibraryNav m_gamepad_nav;
+
+private slots:
     void open_trophy_collection();
     void open_user_management();
     void open_vita_themes();
