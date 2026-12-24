@@ -133,6 +133,10 @@ static bool writable(const MemState &mem, const Ptr<T> &p) {
 EXPORT(int, sceLocationInit, SceUInt32 unk0, SceUInt32 unk1) {
     TRACY_FUNC(sceLocationInit, unk0, unk1);
     LocationState *state = emuenv.kernel.obj_store.get<LocationState>();
+    if (!state) {
+        LOG_WARN("sceLocationInit called with no LocationState; library init did not run.");
+        return UNIMPLEMENTED();
+    }
     {
         std::lock_guard<std::mutex> lock(state->mutex);
         state->handles.clear();
