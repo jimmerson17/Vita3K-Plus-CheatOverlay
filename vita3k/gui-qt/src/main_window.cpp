@@ -435,6 +435,7 @@ void MainWindow::initialize() {
         this, &MainWindow::open_trophy_collection);
 
     connect(m_ui->cheats_action, &QAction::triggered, this, [this] { open_cheats_for({}, {}); });
+    connect(m_ui->exit_action, &QAction::triggered, this, [this] { close(); });
 
     connect(m_ui->vita_themes_action, &QAction::triggered,
         this, &MainWindow::open_vita_themes);
