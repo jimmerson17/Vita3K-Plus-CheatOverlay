@@ -1374,8 +1374,9 @@ void MainWindow::handle_gamepad_library_nav(const SDL_Event &event) {
         if (event.gaxis.axis != SDL_GAMEPAD_AXIS_LEFTY)
             return;
         const int dir = (event.gaxis.value > GAMEPAD_NAV_AXIS_DEADZONE)
-                            ? 1
-                            : (event.gaxis.value < -GAMEPAD_NAV_AXIS_DEADZONE) ? -1 : 0;
+            ? 1
+            : (event.gaxis.value < -GAMEPAD_NAV_AXIS_DEADZONE) ? -1
+                                                               : 0;
         if (dir == 0) {
             nav.stick_past_deadzone = false;
             if (nav.driven_by_stick)

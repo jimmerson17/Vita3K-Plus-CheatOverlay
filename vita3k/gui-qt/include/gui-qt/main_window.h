@@ -107,9 +107,9 @@ private slots:
     void tick_gamepad_library_nav();
 
     struct GamepadLibraryNav {
-        int direction = 0;                    // -1 up, +1 down, 0 idle
+        int direction = 0; // -1 up, +1 down, 0 idle
         SDL_GamepadButton held_button = SDL_GAMEPAD_BUTTON_INVALID;
-        bool stick_past_deadzone = false;     // repeat while the stick is held
+        bool stick_past_deadzone = false; // repeat while the stick is held
         bool driven_by_stick = false;
         uint64_t next_repeat_ms = 0;
     };
