@@ -21,6 +21,7 @@
 #include <app/state.h>
 #include <emuenv/state.h>
 
+#include <SDL3/SDL_events.h>
 #include <SDL3/SDL_gamepad.h>
 
 #include <QMainWindow>
