@@ -706,7 +706,7 @@ void AppsListTable::move_current_row(int delta) {
         return;
 
     setCurrentCell(row, 0, QItemSelectionModel::SelectCurrent | QItemSelectionModel::Rows);
-    scrollTo(currentModelIndex(), QAbstractItemView::EnsureVisible);
+    scrollTo(currentIndex(), QAbstractItemView::EnsureVisible);
 
     if (const auto *icon_item = dynamic_cast<const AppIconItem *>(
             item(row, static_cast<int>(AppsListColumn::Icon))))

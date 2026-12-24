@@ -80,6 +80,7 @@
 #include <SDL3/SDL_events.h>
 #include <SDL3/SDL_gamepad.h>
 #include <SDL3/SDL_sensor.h>
+#include <SDL3/SDL_timer.h>
 
 #include <QApplication>
 #include <QCheckBox>
@@ -1389,7 +1390,7 @@ void MainWindow::handle_gamepad_library_nav(const SDL_Event &event) {
         nav.driven_by_stick = true;
         nav.direction = dir;
         m_apps_list_widget->move_selection(dir);
-        nav.next_repeat_ms = SDL_GetTicks64() + GAMEPAD_NAV_INITIAL_DELAY_MS;
+        nav.next_repeat_ms = SDL_GetTicks() + GAMEPAD_NAV_INITIAL_DELAY_MS;
         break;
     }
     case SDL_EVENT_GAMEPAD_BUTTON_DOWN: {
@@ -1409,7 +1410,7 @@ void MainWindow::handle_gamepad_library_nav(const SDL_Event &event) {
         nav.driven_by_stick = false;
         nav.direction = dir;
         m_apps_list_widget->move_selection(dir);
-        nav.next_repeat_ms = SDL_GetTicks64() + GAMEPAD_NAV_INITIAL_DELAY_MS;
+        nav.next_repeat_ms = SDL_GetTicks() + GAMEPAD_NAV_INITIAL_DELAY_MS;
         break;
     }
     case SDL_EVENT_GAMEPAD_BUTTON_UP:
@@ -1433,7 +1434,7 @@ void MainWindow::tick_gamepad_library_nav() {
         return;
     }
 
-    const uint64_t now = SDL_GetTicks64();
+    const uint64_t now = SDL_GetTicks();
     if (now < nav.next_repeat_ms)
         return;
     m_apps_list_widget->move_selection(nav.direction);
